@@ -429,7 +429,7 @@ function flowCard(t, sub, c, pc, n, wdi, fn) {
         ${g}</svg>
     </div>`;
 }
-{
+
  function dash(){
  const W=WA().filter(w=>(!dfl||w.line===dfl)&&(!dff||fluidOf(w)===dff)&&(!dfs||lnk(w,"sys")===dfs)&&(!dfp||lnk(w,"pkg")===dfp)),n=W.length,cnt={},lines={},wl={},fl={};FA.length=0;let sum=0,nc=0,tw=0,dw=0,pw=0;
  W.forEach(w=>{const s=st(w),wd=wdiOf(w);tw+=wd;pw+=wd*s.p/100;if(s.k==="Kabul")dw+=wd;sum+=s.p;cnt[s.k]=(cnt[s.k]||0)+1;
