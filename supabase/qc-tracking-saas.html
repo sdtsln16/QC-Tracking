@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QC-Tracking · Kaynaklı İmalat İzlenebilirlik</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f1f4f9;--card:#fff;--tx:#14202e;--mu:#64748b;--ln:#e2e8f0;--pr:#c2570c;--onpr:#fff;--gl:#c2570c14;--ok:#12805c;--warn:#b45309;--bad:#c62828;--inf:#0369a1;--okb:#e3f6ee;--wb:#fdf0dc;--bb:#fde8e8;--ib:#e0f2fe;--sh:0 1px 3px #0001}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1118;--card:#151e2a;--tx:#e6edf5;--mu:#93a1b3;--ln:#27344a;--pr:#ff9f2e;--onpr:#111;--gl:#ffffff09;--ok:#4cc9a0;--warn:#f0b35a;--bad:#ff7b7b;--inf:#6cc4ee;--okb:#10332a;--wb:#3a2c12;--bb:#3b1b1b;--ib:#10304a;--sh:none}}
+:root[data-theme="dark"]{--bg:#0b1118;--card:#151e2a;--tx:#e6edf5;--mu:#93a1b3;--ln:#27344a;--pr:#ff9f2e;--onpr:#111;--gl:#ffffff09;--ok:#4cc9a0;--warn:#f0b35a;--bad:#ff7b7b;--inf:#6cc4ee;--okb:#10332a;--wb:#3a2c12;--bb:#3b1b1b;--ib:#10304a;--sh:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:34px 34px;color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 18px;background:linear-gradient(110deg,#0d1620,#1d2e42 60%,#2a3f58);color:#fff}.hz{height:7px;background:repeating-linear-gradient(135deg,#f5b301 0 10px,#17191c 10px 20px)}header .live,h1 small{color:#9fb2c8!important}
+h1{font-size:17px;margin:0}h1 small{display:block;font-weight:400;color:var(--mu);font-size:12px}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.live{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:p 1.6s infinite}@keyframes p{50%{opacity:.35}}
+nav{display:flex;gap:4px;padding:8px 14px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--ln)}
+nav button{border:0;background:none;color:var(--mu);padding:8px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}nav button.on{background:var(--pr);color:var(--onpr)}
+main{padding:16px;max-width:1240px;margin:0 auto}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:12px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;box-shadow:var(--sh)}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{color:var(--mu);font-size:12px}
+.tile{cursor:pointer;display:flex;gap:10px;align-items:center}.tile i{font-size:26px;font-style:normal}.tile b{display:block;font-size:20px}.tile span{color:var(--mu);font-size:12px}
+h2{font-size:14px;margin:0 0 10px}
+.bar{height:8px;background:var(--ln);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr)}
+.row{display:flex;justify-content:space-between;gap:8px;margin:8px 0 3px;font-size:13px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.ok{color:var(--ok);background:var(--okb)}.warn{color:var(--warn);background:var(--wb)}.bad{color:var(--bad);background:var(--bb)}.inf{color:var(--inf);background:var(--ib)}.mut{color:var(--mu);background:var(--ln)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);white-space:nowrap}th{color:var(--mu);font-size:12px;font-weight:600}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.tool{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+input,select{font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);width:100%}
+.tool input{flex:1;min-width:160px;width:auto}
+button.b{font:inherit;font-weight:600;padding:8px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--pr);border-color:var(--pr);color:var(--onpr)}button.d{color:var(--bad)}
+dialog{border:1px solid var(--ln);border-radius:14px;background:var(--card);color:var(--tx);width:min(600px,94vw);padding:18px;max-height:90vh;overflow:auto}dialog::backdrop{background:#0008}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+.fg{display:grid;gap:0 12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.chk{font-size:13px;margin:4px 0}.empty{text-align:center;padding:30px;color:var(--mu)}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.login{max-width:360px;margin:40px auto}.err{color:var(--bad);font-size:12px;min-height:16px;margin-top:6px}
+.dn{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.lg div{margin:3px 0;font-size:13px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#toast{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:9;max-width:min(360px,92vw)}.tn{background:var(--card);color:var(--tx);border:1px solid var(--ln);border-left:5px solid var(--inf);padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 20px #0005;animation:ti .3s}.t-ok{border-left-color:var(--ok)}.t-warn{border-left-color:var(--warn)}.t-bad{border-left-color:var(--bad)}@keyframes ti{from{transform:translateX(30px);opacity:0}}.hero{display:grid;gap:4px;background:linear-gradient(135deg,var(--card),var(--bg))}.spk{animation:sp 1s infinite;transform-box:fill-box;transform-origin:center}@keyframes sp{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+.gf{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+</style>
+</head>
+<body>
+<header>
+<h1>⚙️ QC-Tracking <span style="font-size:11px;background:#f5b301;color:#111;padding:1px 7px;border-radius:99px;vertical-align:middle">SaaS</span><small>Boru ve kaynaklı imalat · ISO 3834 · ASME B31.3 / IX · EN ISO 9606, 15614, 10204</small></h1>
+<div class="hr"><span class="live"><span class="dot"></span><span id="live">Bağlanıyor…</span></span><button class="b" id="tb" onclick="cycTh()"></button><span id="ub" class="hr"></span></div>
+</header><div class="hz"></div>
+<nav id="nav"></nav>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset=".35" stop-color="#94a3b8"/><stop offset=".65" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient><linearGradient id="gF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".4" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="gS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs></svg><div id="toast"></div>
+<input type="file" id="fi" accept=".xlsx,.xls,.csv" hidden>
+<script>
+/* =====================================================================
+   QC-Tracking SaaS · tek dosya mimarisi
+   1) AYARLAR  2) VERİ MODELİ (C)  3) İŞ MANTIĞI  4) SUPABASE KATMANI (auth/data/realtime)
+   5) EKRANLAR (dash/list/edit)  6) EXCEL  7) BAŞLATMA
+   ===================================================================== */
+/* ===== 1) AYARLAR — Supabase > Project Settings > API ===== */
+const SUPABASE_URL="https://YOUR-PROJECT-REF.supabase.co";
+const SUPABASE_ANON_KEY="YOUR-ANON-PUBLIC-KEY";
+const sb=/YOUR-/.test(SUPABASE_URL+SUPABASE_ANON_KEY)?null:supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const MOD=["welds","mats","welders","wps","iso","fluids","flg","ofl","ll","ndt"];
+const $=id=>document.getElementById(id);
+const T=["welds","mats","welders","wps","iso","fluids","flg","ofl","ll","ndt","users"],S={welds:[],mats:[],welders:[],wps:[],iso:[],fluids:[],flg:[],ofl:[],ll:[],ndt:[],users:[],co:[]};
+let tab="dash",q="",fq=null,db=null,dl=null,err="",got={},me=null,imp=null,co=null,locked=false,chan=null;
+const today=new Date().toISOString().slice(0,10);
+const PM=[["dash","Canlı Pano","📊"],["welds","Kaynaklar","🔩"],["mats","Malzeme","📦"],["welders","Kaynakçılar","👷"],["wps","WPS / PQR","📄"],["iso","İzometri","📐"],["fluids","Fluid Tanımları","🧪"],["fflow","Fluid Akışı","🌊"],["flg","Flange Management","🔗"],["ofl","Orifice Flange","⭕"],["ll","Line Listesi","📋"],["ndt","NDT Takip","🔬"]];
+const SCH="sel:,5S,10,10S,20,30,40,40S,STD,60,80,80S,XS,100,120,140,160,XXS";
+const ITEMS="sel:,90-DİRSEK,45-DİRSEK,BORU,WN FLANGE,SO FLANGE,BLIND FLANGE,WELDOLET,SOCKOLET,THREADOLET,NIPPLE,CAP,TEE,RED.TEE,ECC REDUCER,CON.REDUCER,COUPLING,STUB-END,VANA,CONTA,SUPPORT";
+const ROLES="Kalite Mühendisi,Kaynak Mühendisi,İnspektör,Giriş Muayene İnspektörü,NDT Uzmanı,Kalite Kontrol Müdürü,Doküman Kontrol,Teknik Ofis,Ambar Sorumlusu,İmalat Şefi,Planlama,Satınalma,Proje Müdürü,Kullanıcı,company_admin";
+const RD={"Kalite Kontrol Müdürü":"WWWWWWWWWWWW","Proje Müdürü":"RRRRRRRRRRRR","Kalite Mühendisi":"RWRRRRRRWWRW","Kaynak Mühendisi":"RWRWWRRRWRRR","İnspektör":"RWRRRRRRWWRW","Giriş Muayene İnspektörü":"RRWRRRRRRWRR","NDT Uzmanı":"RWRRRRRRRRRW","Doküman Kontrol":"RRRWWWWRRRRR","Teknik Ofis":"RWRRRWWRWWWR","Ambar Sorumlusu":"RNWNNNNNNWNN","İmalat Şefi":"RWRRRRRRWRRR","Planlama":"RRRNNRRRRRWR","Satınalma":"RNRNNNNNNRNN","Kullanıcı":"RRRRRRRRRRRR"};
+const C={
+welds:{t:"Kaynaklar",f:[["line","Hat No"],["iso","İzometri No"],["fluid","Fluid (izometriden)"],["spool","Spool No"],["joint","Kaynak No"],["wtype","Kaynak tipi","sel:,BW,SW,THR,OLET,BR,FW,BF,SO,SP"],["od","Dış Çap (inch)"],["sch","Sch",SCH],["thk","Kalınlık (mm)"],["stok1","Stok No 1"],["heat1","Heat No 1"],["item1","Malzeme 1 (stok tanımı)"],["stok2","Stok No 2"],["heat2","Heat No 2"],["item2","Malzeme 2 (stok tanımı)"],["wps","WPS No"],["welder","Kaynakçı ID"],["fit","Fit-up tarihi","date"],["wd","Kaynak tarihi","date"],["vt","VT (EN ISO 17637)","sel:,OK,RET"],["ndt_req","NDT yöntemi","sel:-,RT,UT,PT,MT"],["ndt","NDT sonucu","sel:,OK,RET"]],c:["line","iso","fluid","spool","joint","wtype","od","sch","thk","stok1","heat1","stok2","heat2","wps","welder","ndt_req"]},
+mats:{t:"Malzeme İzlenebilirliği",f:[["stock","Stok Numarası"],["heat","Heat / Cast No"],["item","Malzeme tanımı",ITEMS],["od","Dış Çap (inch)"],["sch","Sch",SCH],["thk","Kalınlık (mm)"],["grade","Malzeme kalitesi (ör. A106 Gr.B)"],["std","Standart"],["mtc","Sertifika No (EN 10204 3.1)"],["qty","Miktar"],["unit","Birim","sel:Adet,Metre,Kg"],["recv","Giriş tarihi","date"]],c:["stock","heat","item","od","sch","thk","grade","mtc","qty","unit","recv"]},
+welders:{t:"Kaynakçılar",f:[["wid","Kaynakçı ID"],["name","Ad Soyad"],["cert","Sertifika No (EN ISO 9606-1 / ASME IX)"],["proc","Proses (ör. 141 / 111)"],["exp","Geçerlilik sonu","date"]],c:["wid","name","cert","proc","exp"]},
+wps:{t:"WPS / PQR",f:[["no","WPS No"],["std","Standart (ASME IX / EN ISO 15614)"],["pqr","PQR No"],["proc","Proses"],["pm","Esas metal grubu"],["st","Durum","sel:Onaylı,Taslak,İptal"]],c:["no","std","pqr","proc","pm","st"]},
+iso:{t:"İzometri Kayıtları",f:[["iso","İzometri No"],["rev","Rev"],["line","Hat No"],["fluid","Fluid","fl"],["cls","Boru sınıfı (Piping class)"],["note","Açıklama"]],c:["iso","rev","line","fluid","cls","note"]},
+fluids:{t:"Fluid Tanımları",f:[["code","Fluid kodu (ör. CW)"],["name","Tanım (ör. Soğutma Suyu)"],["phase","Faz","sel:,Sıvı,Gaz,Buhar,İki fazlı"],["pr","Tasarım basıncı (bar)"],["tp","Tasarım sıcaklığı (°C)"],["cat","Kategori (ör. Normal / Cat M)"]],c:["code","name","phase","pr","tp","cat"]},
+flg:{t:"Flange Management",f:[["no","Flanş bağlantı no (ör. FL-101)"],["iso","İzometri No"],["line","Hat No"],["type","Flanş tipi","sel:,WN,SO,BLIND,LJ,SW,THR,ORIFICE"],["size","Çap (inch)"],["rating","Class","sel:,150,300,600,900,1500,2500"],["face","Yüzey","sel:,RF,FF,RTJ"],["grade","Malzeme (ör. A105)"],["heat","Heat No"],["gasket","Conta tipi","sel:,Spiral Wound,RTJ Ring,Flat,Kammprofile,PTFE"],["bolt","Cıvata / saplama (ör. B7/2H M24)"],["torque","Tork (Nm)","number"],["st","Durum","sel:Bekliyor,Montaj,Tork tamam,Test OK,Red"],["date","Tarih","date"]],c:["no","iso","line","type","size","rating","face","gasket","torque","st","date"]},
+ofl:{t:"Orifice Flange Takip",f:[["tag","Tag No (ör. FE-101)"],["line","Hat No"],["iso","İzometri No"],["size","Çap (inch)"],["rating","Class","sel:,150,300,600,900,1500,2500"],["face","Yüzey","sel:,RF,FF,RTJ"],["tap","Tap tipi","sel:,Flange tap,Corner tap,D-D/2 tap"],["bore","Orifice delik çapı (mm)"],["plate","Plaka malzemesi"],["cert","Sertifika No"],["st","Durum","sel:Sipariş,Teslim alındı,Montaj,Test OK,Devreye alındı"],["date","Tarih","date"]],c:["tag","line","size","rating","tap","bore","cert","st","date"]},
+ll:{t:"Line Listesi",f:[["line","Hat No"],["fluid","Fluid","fl"],["pid","P&ID No"],["pt_from","Başlangıç"],["pt_to","Bitiş"],["size","Çap (inch)"],["cls","Boru sınıfı (Piping class)"],["mat","Malzeme"],["ins","İzolasyon","sel:,Yok,Sıcak,Soğuk,Personel koruma"],["dp","Tasarım basıncı (bar)"],["dt","Tasarım sıcaklığı (°C)"],["tp","Test basıncı (bar)"],["tm","Test ortamı","sel:,Su,Hava,Azot,Servis akışkanı"],["pwht","PWHT","sel:,Yok,Var"],["rt","RT oranı %","number"],["ut","UT oranı %","number"],["pt","PT oranı %","number"],["mt","MT oranı %","number"]],c:["line","fluid","pid","size","cls","dp","dt","tp","pwht","rt","ut","pt","mt"]},
+ndt:{t:"NDT Takip",f:[["rep","NDT rapor no"],["line","Hat No"],["spool","Spool No"],["joint","Kaynak No"],["method","NDT tipi","sel:RT,UT,PT,MT,PMI,PAUT,TOFD,Sertlik"],["date","Test tarihi","date"],["res","Sonuç","sel:Bekliyor,Kabul,Red"],["op","NDT operatörü / seviye"],["note","Not / hata tipi"]],c:["rep","line","spool","joint","method","date","res","op"]},
+co:{t:"Şirket",f:[["name","Şirket adı"],["expires_at","Abonelik bitiş tarihi","date"],["max_users","Maks. kullanıcı","number"],["active","Durum","sel:Aktif,Pasif"],["admin_email","İlk admin e-posta (yalnızca yeni şirket)"],["admin_name","İlk admin ad soyad (yeni şirket)"],["admin_pw","İlk admin şifre, min 8 (yeni şirket)","password"]],c:["name","expires_at","max_users","active"]},
+users:{t:"Kullanıcı",f:[["email","E-posta (giriş)","email"],["name","Ad Soyad"],["pw","Şifre (düzenlemede boş = değişmez)","password"],["role","Rol (görev)","sel:"+ROLES]].concat(PM.map(m=>["p_"+m[0],"Yetki · "+m[1],"sel:Okuma,Yazma,Yok"])),c:["email","name","role"]}
+};
+const KEY={welds:r=>[r.line,r.spool,r.joint].join("|"),mats:r=>r.stock,welders:r=>r.wid,wps:r=>r.no,iso:r=>r.iso,fluids:r=>r.code,flg:r=>r.no,ofl:r=>r.tag,ll:r=>r.line,ndt:r=>r.rep};
+const lv=id=>{if(!me)return 0;if(id==="co")return me.role==="super_admin"?2:0;if(me.role==="super_admin")return 0;const adm=me.role==="company_admin";if(id==="users")return adm?(locked?1:2):0;const b=adm?2:({Yok:0,Okuma:1,Yazma:2}[me["p_"+id]]??1);return locked?Math.min(1,b):b};
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function toast(m,t){t=t||"inf";const e=document.createElement("div");e.className="tn t-"+t;e.textContent=({ok:"✅ ",warn:"⚠️ ",bad:"⛔ ",inf:"🔔 "}[t])+m;$("toast").appendChild(e);setTimeout(()=>e.remove(),t==="warn"||t==="bad"?6500:3500)}
+function fail(e){toast("Hata: "+(e&&e.message||e),"bad")}
+function done(n,o){render();toast("Kaydedildi · "+C[n].t,"ok");if(n==="ndt"&&["RT","UT","PT","MT"].includes(o.method)&&o.res!=="Bekliyor"){const w=S.welds.find(x=>x.line===o.line&&x.spool===o.spool&&x.joint===o.joint);if(w&&lv("welds")>=2){const{id,...rest}=w;rest.ndt=o.res==="Red"?"RET":"OK";if(!rest.ndt_req||rest.ndt_req==="-")rest.ndt_req=o.method;rest.by=me.name;save("welds",id,rest).catch(fail);toast("Kaynak kaydı NDT sonucuyla güncellendi","inf")}}
+ if(n==="welds")checks(o).forEach(c=>{if(!c[0])toast("İzlenebilirlik: "+c[1],"warn")})}
+/* tema */
+const TH=["auto","light","dark"],TL={auto:"🌗 Otomatik",light:"☀️ Gündüz",dark:"🌙 Gece"};let tm="auto";try{tm=localStorage.getItem("qct")||"auto"}catch(e){}
+function applyTh(){tm==="auto"?document.documentElement.removeAttribute("data-theme"):document.documentElement.setAttribute("data-theme",tm);$("tb").textContent=TL[tm]}
+function cycTh(){tm=TH[(TH.indexOf(tm)+1)%3];try{localStorage.setItem("qct",tm)}catch(e){}applyTh()}
+/* iş mantığı */
+function st(w){
+ if(w.vt==="RET"||w.ndt==="RET")return{k:"Red / Tamir",p:50};
+ if(!w.fit)return{k:"Bekliyor",p:0};
+ if(!w.wd)return{k:"Fit-up",p:20};
+ if(!w.vt)return{k:"VT bekliyor",p:50};
+ if(w.ndt_req&&w.ndt_req!=="-"&&!w.ndt)return{k:"NDT bekliyor",p:75};
+ return{k:"Kabul",p:100};
+}
+const SC={"Bekliyor":["mut","var(--mu)"],"Fit-up":["inf","var(--inf)"],"VT bekliyor":["warn","var(--warn)"],"NDT bekliyor":["warn","#a855f7"],"Kabul":["ok","var(--ok)"],"Red / Tamir":["bad","var(--bad)"]};
+function checks(w){
+ const r=[];
+ [["1",w.stok1,w.heat1],["2",w.stok2,w.heat2]].forEach(([i,sk,h])=>{if(i==="2"&&!sk&&!h)return;const m=sk&&S.mats.find(x=>x.stock===sk);
+  r.push([!!(m&&m.mtc),m?(m.mtc?"Stok "+i+": "+sk+" · sertifika "+m.mtc:"Stok "+i+": sertifika no eksik"):"Stok "+i+": malzeme kaydı bulunamadı"]);
+  if(m&&h&&m.heat&&m.heat!==h)r.push([false,"Stok "+i+": heat uyuşmuyor (kayıt "+m.heat+", girilen "+h+")"])});
+ const p=S.wps.find(x=>x.no===w.wps);r.push([!!(p&&p.st==="Onaylı"),p?"WPS "+p.no+" · "+p.st:"WPS kaydı bulunamadı"]);
+ const k=S.welders.find(x=>x.wid===w.welder);r.push([!!(k&&k.exp&&k.exp>=(w.wd||today)),k?"Kaynakçı "+k.name+" · geçerlilik "+(k.exp||"-"):"Kaynakçı kaydı bulunamadı"]);
+ return r;
+}
+const wdiOf=w=>parseFloat(String(w.od||"").replace(",","."))||0;
+const fluidOf=w=>w.fluid||((S.iso.find(x=>x.iso===w.iso)||{}).fluid)||((S.ll.find(x=>x.line===w.line)||{}).fluid)||"";
+const descMat=m=>[m.item,m.od&&m.od+"\"",m.sch&&"SCH "+m.sch,m.thk&&m.thk+" mm",m.grade].filter(Boolean).join(" · ");
+const FA=[],act=i=>FA[i](),ck=fn=>' style="cursor:pointer" onclick="act('+(FA.push(fn)-1)+')"';
+const sf=k=>()=>goF("welds","Aşama: "+k,r=>st(r).k===k);
+const bar=p=>'<div class="bar"><i style="width:'+p+'%"></i></div>';
+function donut(p){const t=p.reduce((s,x)=>s+x.v,0)||1;let o=25,h='<svg viewBox="0 0 42 42" width="170" height="170"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--ln)" stroke-width="5"/>';p.forEach(x=>{const d=x.v/t*100;if(d>0)h+='<circle cx="21" cy="21" r="15.9" fill="none" stroke="'+x.c+'" stroke-width="5" stroke-dasharray="'+d+' '+(100-d)+'" stroke-dashoffset="'+o+'"/>';o-=d});return h+'<text x="21" y="22.5" text-anchor="middle" font-size="6" font-weight="700" fill="var(--tx)">'+p.reduce((s,x)=>s+x.v,0)+'</text></svg>'}
+function cols(a){const m=Math.max(1,...a.map(x=>x.v));return'<svg viewBox="0 0 300 120" width="100%">'+a.map((x,i)=>{const h=x.v/m*80;return'<rect x="'+(i*21+4)+'" y="'+(92-h)+'" width="15" height="'+h+'" rx="3" fill="var(--pr)"/><text x="'+(i*21+11.5)+'" y="88" font-size="0" />'+(x.v?'<text x="'+(i*21+11.5)+'" y="'+(88-h)+'" text-anchor="middle" font-size="8" fill="var(--tx)">'+x.v+'</text>':'')+'<text x="'+(i*21+11.5)+'" y="108" text-anchor="middle" font-size="7.5" fill="var(--mu)">'+x.l+'</text>'}).join("")+'</svg>'}
+function flowCard(t,sub,c,pc,n,wdi,fn){
+ const F=Math.round(600*pc/100),R=c["Red / Tamir"]||0,N=["Bekliyor","Fit-up","VT","NDT","Kabul"],K=["Bekliyor","Fit-up","VT bekliyor","NDT bekliyor","Kabul"],CL=["#64748b","#0284c7","#d97706","#7c3aed","#15803d"];
+ let g='<svg viewBox="0 0 680 150" width="100%" role="img" aria-label="'+esc(t)+' %'+pc+'"><rect x="40" y="40" width="600" height="28" rx="3" fill="url(#gP)"/>';
+ if(F>0)g+='<rect x="40" y="40" width="'+F+'" height="28" rx="3" fill="url(#gF)"/><line x1="44" y1="47" x2="'+Math.max(46,36+F)+'" y2="47" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><line x1="44" y1="59" x2="'+Math.max(46,36+F)+'" y2="59" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="8 10"><animate attributeName="stroke-dashoffset" from="36" to="0" dur="1.4s" repeatCount="indefinite"/></line>';
+ [1,2,3].forEach(i=>g+='<rect x="'+(37+150*i)+'" y="37" width="6" height="34" rx="2" fill="#0f172a" opacity=".85"/>');
+ g+='<polygon points="247,38 265,54 247,70" fill="#475569" stroke="#0f172a"/><polygon points="283,38 265,54 283,70" fill="#475569" stroke="#0f172a"/><line x1="265" y1="54" x2="265" y2="24" stroke="#475569" stroke-width="3"/><line x1="254" y1="24" x2="276" y2="24" stroke="#475569" stroke-width="4" stroke-linecap="round"/>';
+ [28,638].forEach(x=>{g+='<rect x="'+x+'" y="28" width="14" height="52" rx="2" fill="url(#gS)"/>';[36,54,72].forEach(y=>g+='<circle cx="'+(x+7)+'" cy="'+y+'" r="2" fill="#1e293b"/>')});
+ if(pc>0&&pc<100)g+='<g transform="translate('+(40+F)+',54)"><circle class="spk" r="9" fill="#fbbf24"/><circle r="4" fill="#fff7d6"/></g>';
+ K.forEach((k,i)=>{const x=40+150*i;g+='<line x1="'+x+'" y1="68" x2="'+x+'" y2="91" stroke="var(--ln)" stroke-width="2"/><circle cx="'+x+'" cy="106" r="15" fill="'+CL[i]+'"/><text x="'+x+'" y="111" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">'+(c[k]||0)+'</text><text x="'+x+'" y="140" text-anchor="middle" font-size="12" fill="var(--mu)">'+N[i]+'</text>'});
+ return'<div class="card"'+(fn?ck(fn):"")+'><div class="row" style="margin:0 0 4px"><div><b style="font-size:15px">'+esc(t)+'</b><div style="color:var(--mu);font-size:12px">'+esc(sub)+'</div></div><div style="text-align:right"><b style="font-size:24px;color:var(--pr)">%'+pc+'</b><div style="font-size:12px;color:var(--mu)">'+n+' kaynak adet · '+wdi.toFixed(1)+' WDI'+(R?' · <span style="color:var(--bad)">Red '+R+'</span>':"")+'</div></div></div>'+g+'</svg></div>'}
+function dash(){
+ const W=S.welds,n=W.length,cnt={},lines={},wl={},fl={};FA.length=0;let sum=0,nc=0,tw=0,dw=0,pw=0;
+ W.forEach(w=>{const s=st(w),wd=wdiOf(w);tw+=wd;pw+=wd*s.p/100;if(s.k==="Kabul")dw+=wd;sum+=s.p;cnt[s.k]=(cnt[s.k]||0)+1;
+  const L=lines[w.line||"-"]=lines[w.line||"-"]||{n:0,p:0,i:0};L.n++;L.p+=s.p;L.i+=wd;const fk=fluidOf(w)||"Tanımsız",F=fl[fk]=fl[fk]||{n:0,p:0,i:0,c:{}};F.n++;F.p+=s.p;F.i+=wd;F.c[s.k]=(F.c[s.k]||0)+1;
+  const k=wl[w.welder||"-"]=wl[w.welder||"-"]||{n:0,r:0,i:0};k.n++;k.i+=wd;if(s.k==="Red / Tamir")k.r++;
+  if(checks(w).some(c=>!c[0]))nc++});
+ const rej=cnt["Red / Tamir"]||0,pc=n?Math.round(sum/n):0,al=[];
+ S.welders.forEach(k=>{if(!k.exp)return;const d=Math.round((new Date(k.exp)-new Date(today))/864e5);
+  if(d<0)al.push(["bad","Kaynakçı sertifikası süresi dolmuş: "+k.name+" ("+k.exp+")",["welders",k.id]]);else if(d<=30)al.push(["warn","Sertifika "+d+" gün içinde bitiyor: "+k.name,["welders",k.id]])});
+ W.forEach(w=>checks(w).forEach(c=>{if(!c[0])al.push(["bad",(w.line||"")+" / "+(w.joint||"")+" → "+c[1],["welds",w.id]])}));
+ const days=[];for(let i=13;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);days.push({l:d.slice(8),v:W.filter(w=>w.wd===d).length})}
+ let h=flowCard("Genel imalat akışı","Tüm hatlar ve fluidler",cnt,pc,n,tw,()=>go("welds"))+'<div class="grid" style="margin-top:12px">'+PM.slice(1).filter(m=>m[0]!=="fflow").map(m=>'<div class="card tile" onclick="go(\''+m[0]+'\')"><i>'+m[2]+'</i><div><b>'+S[m[0]].length+'</b><span>'+m[1]+'</span></div></div>').join("")+'</div><div class="grid" style="margin-top:12px">'+
+ [[pc+"%","İlerleme (kaynak adet bazlı)",()=>go("welds")],[(tw?Math.round(pw/tw*100):0)+"%","İlerleme (WDI bazlı)",()=>go("welds")],[n,"Toplam kaynak adet",()=>go("welds")],[tw.toFixed(1),"Toplam WDI",()=>go("welds")],[dw.toFixed(1),"Tamamlanan WDI",sf("Kabul")],[cnt["Kabul"]||0,"Kabul edilen kaynak adet",sf("Kabul")],[(cnt["VT bekliyor"]||0)+(cnt["NDT bekliyor"]||0),"VT / NDT bekleyen",()=>goF("welds","VT / NDT bekleyen",r=>/bekliyor/.test(st(r).k))],[n?Math.round(rej/n*100)+"%":"0%","Red oranı",sf("Red / Tamir")],[nc,"İzlenebilirlik uygunsuzluğu",()=>goF("welds","İzlenebilirlik uygunsuzluğu",r=>checks(r).some(c=>!c[0]))]].map(x=>'<div class="card kpi"'+ck(x[2])+'><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>';
+ h+='<div class="g2"><div class="card"><h2>Aşama dağılımı</h2><div class="dn">'+donut(Object.keys(SC).map(k=>({v:cnt[k]||0,c:SC[k][1]})))+'<div class="lg">'+Object.keys(SC).map(k=>'<div'+ck(sf(k))+'><i style="background:'+SC[k][1]+'"></i>'+k+' · <b>'+(cnt[k]||0)+'</b></div>').join("")+'</div></div></div>';
+ h+='<div class="card"><h2>Son 14 gün · tamamlanan kaynak adet</h2>'+cols(days)+'</div>';
+ h+='<div class="card"><h2>Hat / spool bazında ilerleme</h2>'+(Object.keys(lines).sort().map(k=>{const L=lines[k],p=Math.round(L.p/L.n);return'<div'+ck(()=>goF("welds","Hat: "+k,r=>(r.line||"-")===k))+'><div class="row"><span>'+esc(k)+' <span class="chip mut">'+L.n+' kaynak adet · '+L.i.toFixed(1)+' WDI</span></span><b>'+p+'%</b></div>'+bar(p)+'</div>'}).join("")||'<div class="empty">Veri yok</div>')+'</div>';
+ h+='<div class="card"><h2>Kaynakçı performansı</h2><div class="tw"><table><thead><tr><th>ID</th><th>Kaynak adet</th><th>WDI</th><th>Red</th><th>Red %</th></tr></thead><tbody>'+Object.keys(wl).map(k=>{const v=wl[k],r=Math.round(v.r/v.n*100);return'<tr'+ck(()=>goF("welds","Kaynakçı: "+k,r=>(r.welder||"-")===k))+'><td>'+esc(k)+'</td><td>'+v.n+'</td><td>'+v.i.toFixed(1)+'</td><td>'+v.r+'</td><td><span class="chip '+(r>10?"bad":"ok")+'">'+r+'%</span></td></tr>'}).join("")+'</tbody></table></div></div>';
+ h+='<div class="card"><h2>Uyarılar ('+al.length+')</h2>'+(al.length?'<ul>'+al.slice(0,12).map(a=>'<li'+ck(()=>openRec(a[2][0],a[2][1]))+'><span class="chip '+a[0]+'">!</span> '+esc(a[1])+' <span style="color:var(--mu)">→ aç</span></li>').join("")+'</ul>'+(al.length>12?'<div class="row"><span>… ve '+(al.length-12)+' uyarı daha</span></div>':""):'<div class="empty">Uyarı yok</div>')+'</div></div>';
+ h+='<div class="tool" style="margin-top:12px"><button class="b" onclick="xlAll()">📥 Tüm modülleri Excel’e aktar</button></div>';
+ return h;
+}
+const matChip=(r,k)=>{const m=r[k]&&S.mats.find(x=>x.stock===r[k]);return m?' <span class="chip inf">'+esc(m.item||"")+(m.thk?" · "+esc(m.thk)+" mm":"")+"</span>":""};
+function fstats(){const fl={};S.fluids.forEach(f=>fl[f.code]={n:0,p:0,i:0,c:{}});S.welds.forEach(w=>{const k=fluidOf(w)||"Tanımsız",F=fl[k]=fl[k]||{n:0,p:0,i:0,c:{}},s=st(w);F.n++;F.p+=s.p;F.i+=wdiOf(w);F.c[s.k]=(F.c[s.k]||0)+1});return fl}
+function fflowView(){const fl=fstats(),ks=Object.keys(fl).sort();return kpiStrip("fflow")+'<div class="gf">'+(ks.map(k=>{const F=fl[k];return flowCard(k,((S.fluids.find(x=>x.code===k)||{}).name)||"Fluid tanımı yok",F.c,F.n?Math.round(F.p/F.n):0,F.n,F.i,()=>goF("welds","Fluid: "+k,r=>(fluidOf(r)||"Tanımsız")===k))}).join("")||'<div class="card empty">Önce Fluid Tanımları modülünden fluid ekleyin</div>')+'</div>'}
+function ndtRatios(){return S.ll.map(l=>{const W=S.welds.filter(w=>w.line===l.line).length,M={};["RT","UT","PT","MT"].forEach(m=>{const pct=parseFloat(String(l[m.toLowerCase()]).replace(",","."))||0,req=Math.ceil(W*pct/100),done=new Set(S.ndt.filter(x=>x.line===l.line&&x.method===m&&x.res&&x.res!=="Bekliyor").map(x=>[x.spool,x.joint].join("|"))).size;M[m]={pct,req,done}});return{line:l.line,W,M}})}
+function ndtTable(){const R2=ndtRatios();return'<div class="card tw" style="margin-bottom:12px"><h2>Hat bazında NDT oran takibi (yapılan / gereken · oran)</h2><table><thead><tr><th>Hat</th><th>Kaynak adet</th><th>RT</th><th>UT</th><th>PT</th><th>MT</th></tr></thead><tbody>'+(R2.map(r=>'<tr style="cursor:default"><td>'+esc(r.line)+'</td><td>'+r.W+'</td>'+["RT","UT","PT","MT"].map(m=>{const x=r.M[m];return"<td>"+(x.pct?'<span class="chip '+(x.done>=x.req?"ok":"warn")+'">'+x.done+" / "+x.req+" · %"+x.pct+"</span>":"—")+"</td>"}).join("")+"</tr>").join("")||'<tr><td colspan="6" class="empty">Önce Line Listesi modülüne hat ekleyin</td></tr>')+'</tbody></table></div>'}
+function kpiOf(n){
+ const A=S[n]||[],W=S.welds,c=f=>A.filter(f).length,F=(l,f)=>()=>goF(n,l,f),pc=(a,b)=>b?Math.round(a/b*100)+"%":"0%",d30=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
+ if(n==="welds"){let tw=0,k=0,r=0,b=0;W.forEach(w=>{const s=st(w).k;tw+=wdiOf(w);if(s==="Kabul")k++;if(s==="Red / Tamir")r++;if(/bekliyor/.test(s))b++});return[[W.length,"Toplam kaynak adet"],[tw.toFixed(1),"Toplam WDI (inch)"],[pc(k,W.length),"Kabul oranı",sf("Kabul")],[b,"VT / NDT bekleyen",F("VT / NDT bekleyen",x=>/bekliyor/.test(st(x).k))],[r,"Red / Tamir",sf("Red / Tamir")],[c(w=>checks(w).some(x=>!x[0])),"İzlenebilirlik uygunsuzluğu",F("Uygunsuzluk",w=>checks(w).some(x=>!x[0]))]]}
+ if(n==="mats"){const u=new Set();W.forEach(w=>{u.add(w.stok1);u.add(w.stok2)});return[[A.length,"Malzeme kaydı"],[c(m=>!m.mtc),"Sertifikasız",F("Sertifikasız",m=>!m.mtc)],[c(m=>u.has(m.stock)),"Kaynakta kullanılan stok"],[c(m=>!u.has(m.stock)),"Kullanılmayan stok",F("Kullanılmayan",m=>!u.has(m.stock))],[new Set(A.map(m=>m.item).filter(Boolean)).size,"Malzeme çeşidi"]]}
+ if(n==="welders")return[[A.length,"Kaynakçı"],[c(k=>k.exp>=today),"Geçerli sertifika",F("Geçerli",k=>k.exp>=today)],[c(k=>!(k.exp>=today)),"Süresi dolmuş",F("Süresi dolmuş",k=>!(k.exp>=today))],[c(k=>k.exp>=today&&k.exp<=d30),"30 gün içinde bitecek",F("30 gün içinde",k=>k.exp>=today&&k.exp<=d30)]];
+ if(n==="wps")return[[A.length,"WPS kaydı"],[c(x=>x.st==="Onaylı"),"Onaylı",F("Onaylı",x=>x.st==="Onaylı")],[c(x=>x.st!=="Onaylı"),"Onaysız / taslak",F("Onaysız",x=>x.st!=="Onaylı")],[W.filter(w=>!S.wps.some(x=>x.no===w.wps&&x.st==="Onaylı")).length,"WPS’siz kaynak"]];
+ if(n==="iso")return[[A.length,"İzometri"],[c(x=>!x.fluid),"Fluid atanmamış",F("Fluid yok",x=>!x.fluid)],[c(x=>W.some(w=>w.iso===x.iso)),"Kaynak girilmiş"],[c(x=>!W.some(w=>w.iso===x.iso)),"Kaynak girilmemiş",F("Kaynaksız",x=>!W.some(w=>w.iso===x.iso))]];
+ if(n==="fluids"){const u=new Set(W.map(fluidOf));return[[A.length,"Fluid tanımı"],[c(f=>u.has(f.code)),"Kullanımda"],[c(f=>!u.has(f.code)),"Kullanılmayan",F("Kullanılmayan",f=>!u.has(f.code))],[W.filter(w=>!fluidOf(w)).length,"Fluid’siz kaynak"]]}
+ if(n==="fflow"){const fl=fstats(),ks=Object.keys(fl),p=k=>fl[k].n?fl[k].p/fl[k].n:0;return[[ks.length,"Fluid"],[ks.length?Math.round(ks.reduce((a,k)=>a+p(k),0)/ks.length)+"%":"0%","Ortalama ilerleme"],[ks.filter(k=>fl[k].n&&p(k)>=100).length,"Tamamlanan fluid"],[ks.filter(k=>fl[k].n&&p(k)<50).length,"%50 altındaki fluid"]]}
+ if(n==="flg"){const t=c(x=>x.st==="Test OK");return[[A.length,"Flanş bağlantısı"],[c(x=>x.st==="Bekliyor"),"Bekleyen",F("Bekleyen",x=>x.st==="Bekliyor")],[c(x=>x.st==="Tork tamam"),"Tork tamam",F("Tork tamam",x=>x.st==="Tork tamam")],[t,"Test OK",F("Test OK",x=>x.st==="Test OK")],[c(x=>x.st==="Red"),"Red",F("Red",x=>x.st==="Red")],[pc(t,A.length),"Test OK oranı"]]}
+ if(n==="ofl"){const t=c(x=>x.st==="Devreye alındı");return[[A.length,"Orifice flanş"],[c(x=>x.st==="Sipariş"),"Sipariş aşamasında",F("Sipariş",x=>x.st==="Sipariş")],[c(x=>x.st==="Teslim alındı"),"Teslim alındı",F("Teslim alındı",x=>x.st==="Teslim alındı")],[c(x=>x.st==="Montaj"),"Montaj",F("Montaj",x=>x.st==="Montaj")],[c(x=>x.st==="Test OK"),"Test OK",F("Test OK",x=>x.st==="Test OK")],[t,"Devreye alındı",F("Devreye alındı",x=>x.st==="Devreye alındı")]]}
+ if(n==="ll")return[[A.length,"Hat"],[c(l=>W.some(w=>w.line===l.line)),"Kaynak girilmiş hat"],[c(l=>!l.fluid),"Fluid atanmamış",F("Fluid yok",l=>!l.fluid)],[c(l=>l.pwht==="Var"),"PWHT gerekli",F("PWHT",l=>l.pwht==="Var")],[W.filter(w=>w.line&&!S.ll.some(l=>l.line===w.line)).length,"Listede olmayan hatta kaynak"]];
+ if(n==="ndt"){const R2=ndtRatios(),r=c(x=>x.res==="Red"),k=c(x=>x.res==="Kabul");return[[A.length,"NDT kaydı"],[c(x=>x.res==="Bekliyor"),"Sonuç bekleyen",F("Bekleyen",x=>x.res==="Bekliyor")],[k,"Kabul",F("Kabul",x=>x.res==="Kabul")],[r,"Red",F("Red",x=>x.res==="Red")],[pc(r,k+r),"Red oranı"],[R2.filter(x=>Object.values(x.M).some(y=>y.pct&&y.done<y.req)).length,"Oranı eksik hat"]]}
+ if(n==="co"){const xp=x=>x.expires_at&&x.expires_at<today;return[[A.length,"Şirket"],[c(x=>x.active==="Aktif"&&!xp(x)),"Aktif abonelik"],[c(x=>x.active==="Pasif"),"Pasif",F("Pasif",x=>x.active==="Pasif")],[c(xp),"Süresi dolmuş",F("Süresi dolmuş",xp)],[S.users.length,"Toplam kullanıcı"]]}
+ if(n==="users")return[[A.length,"Kullanıcı"],[c(u=>u.role==="company_admin"),"company_admin"],[new Set(A.map(u=>u.role)).size,"Farklı rol"]];
+ return[]}
+const kpiStrip=n=>'<div class="grid" style="margin-bottom:12px">'+kpiOf(n).map(x=>'<div class="card kpi"'+(x[2]?ck(x[2]):"")+'><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join("")+'</div>';
+function list(n){
+ const c=C[n],w=lv(n)>=2,rows=S[n].filter(r=>(!q||JSON.stringify(r).toLowerCase().includes(q.toLowerCase()))&&(!fq||fq.fn(r))),lab={};c.f.forEach(f=>lab[f[0]]=f[1].replace(/ \(.*\)/,""));
+ let h=kpiStrip(n)+(n==="ndt"?ndtTable():"")+(fq?'<div class="tool"><span class="chip warn">Filtre: '+esc(fq.label)+'</span><button class="b" onclick="fq=null;render()">✕ Filtreyi kaldır</button></div>':"")+'<div class="tool"><input id="q" placeholder="Ara…" value="'+esc(q)+'">'+(w?'<button class="b p" onclick="edit(\''+n+'\')">+ Yeni</button>':"")+
+ (n!=="users"&&n!=="co"?'<button class="b" onclick="xl(\''+n+'\',\'t\')">📄 Şablon</button>'+(w?'<button class="b" onclick="pick(\''+n+'\')">⬆ İçe aktar</button>':"")+'<button class="b" onclick="xl(\''+n+'\',\'e\')">📥 Dışa aktar</button>':"")+
+ '</div><div class="card tw"><table><thead><tr>'+c.c.map(k=>"<th>"+esc(lab[k])+"</th>").join("")+(n==="welds"?"<th>Durum</th><th>İlerleme</th>":"")+(n==="welders"?"<th>Geçerlilik</th>":"")+(n==="co"?"<th>Kullanıcı</th><th>Abonelik</th>":"")+(n==="users"?"<th>Yetkiler</th>":n==="co"?"":"<th>Giren</th>")+'</tr></thead><tbody>';
+ rows.forEach(r=>{h+='<tr onclick="edit(\''+n+'\',\''+r.id+'\')">'+c.c.map(k=>"<td>"+esc(r[k])+(n==="welds"&&(k==="stok1"||k==="stok2")?matChip(r,k):"")+"</td>").join("");
+  if(n==="welds"){const s=st(r);h+='<td><span class="chip '+SC[s.k][0]+'">'+s.k+'</span></td><td style="min-width:90px">'+bar(s.p)+'</td>'}
+  if(n==="welders"){const ok=r.exp&&r.exp>=today;h+='<td><span class="chip '+(ok?"ok":"bad")+'">'+(ok?"Geçerli":"Süresi dolmuş")+'</span></td>'}
+  if(n==="co"){const ex=r.expires_at&&r.expires_at<today,bad=r.active==="Pasif"||ex;h+="<td>"+S.users.filter(u=>u.company_id===r.id).length+" / "+r.max_users+'</td><td><span class="chip '+(bad?"bad":"ok")+'">'+(r.active==="Pasif"?"Pasif":ex?"Süresi dolmuş":"Aktif")+"</span></td>"}
+  h+=n==="users"?"<td>"+(r.role==="company_admin"?"Tümü":PM.map(m=>m[2]+(r["p_"+m[0]]||"Okuma")[0]).join(" "))+"</td>":n==="co"?"":"<td>"+esc(r.by)+"</td>";h+="</tr>"});
+ return h+'</tbody></table>'+(rows.length?"":'<div class="empty">Kayıt yok</div>')+'</div>';
+}
+/* ===== 4) SUPABASE KATMANI ===== */
+const rowDoc=r=>{const d={};for(const k in r)d[k]=r[k]===null?"":r[k];return d};
+const pdoc=p=>{const d={id:p.id,company_id:p.company_id,email:p.email||"",name:p.full_name||"",role:p.role};Object.entries(p.perms||{}).forEach(([k,v])=>d["p_"+k]=v);return d};
+const cdoc=c=>({id:c.id,name:c.name,expires_at:c.expires_at?String(c.expires_at).slice(0,10):"",max_users:c.max_users,active:c.is_active?"Aktif":"Pasif"});
+const isLocked=c=>!c||!c.is_active||!!(c.expires_at&&new Date(c.expires_at)<new Date());
+function cast(n,o){const r={};C[n].f.forEach(f=>{const k=f[0],v=o[k]==null?"":o[k];r[k]=f[2]==="date"?(v||null):f[2]==="number"?(v===""||isNaN(Number(v))?null:Number(v)):String(v)});return r}
+const meta=()=>({company_id:me.company_id,by:me.name,updated:new Date().toISOString()});
+function applyRow(n,r){const d=rowDoc(r),a=S[n],i=a.findIndex(x=>x.id===d.id);if(i>-1)a[i]=d;else a.push(d)}
+async function save(n,id,o){const row=Object.assign(cast(n,o),meta());const q2=id?sb.from(n).update(row).eq("id",id):sb.from(n).insert(row);const{data,error}=await q2.select().single();if(error)throw error;applyRow(n,data);return data}
+async function remove(n,id){const{error}=await sb.from(n).delete().eq("id",id);if(error)throw error;S[n]=S[n].filter(x=>x.id!==id)}
+async function bulk(n,rows){const up=rows.filter(r=>r.id),ins=rows.filter(r=>!r.id);for(const[a,m]of[[ins,"insert"],[up,"upsert"]])for(let i=0;i<a.length;i+=500){const{data,error}=await sb.from(n)[m](a.slice(i,i+500)).select();if(error)throw error;data.forEach(r=>applyRow(n,r))}}
+async function fetchAll(n){let a=[],i=0;for(;;){const{data,error}=await sb.from(n).select("*").order("created_at").range(i,i+999);if(error)throw error;a=a.concat(data);if(data.length<1000)break;i+=1000}return a}
+async function callFn(body){const{data,error}=await sb.functions.invoke("admin-users",{body});if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}fail(m);return null}if(data&&data.error){fail(data.error);return null}return data||{}}
+async function refreshCo(){S.users=(await fetchAll("profiles")).map(pdoc);if(me&&me.role==="super_admin")S.co=(await fetchAll("companies")).map(cdoc);render()}
+async function loadAll(){
+ err="";got={};
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){me=null;render();return}
+ const{data:pr,error:e1}=await sb.from("profiles").select("*").eq("id",session.user.id).maybeSingle();
+ if(e1||!pr){err=e1?e1.message:"Profil bulunamadı. Sistem yöneticisiyle iletişime geçin.";render();return}
+ me=pdoc(pr);
+ try{
+  if(me.role==="super_admin"){S.co=(await fetchAll("companies")).map(cdoc);S.users=(await fetchAll("profiles")).map(pdoc);tab="sa"}
+  else{
+   const{data:c}=await sb.from("companies").select("*").eq("id",me.company_id).maybeSingle();co=c;locked=isLocked(c);
+   await Promise.all(MOD.map(async n=>{S[n]=(await fetchAll(n)).map(rowDoc)}));
+   S.users=(await fetchAll("profiles")).map(pdoc);subscribe()}
+  T.forEach(n=>got[n]=1)
+ }catch(e){err=e.message}
+ render()}
+function subscribe(){
+ if(chan)sb.removeChannel(chan);chan=sb.channel("qc-"+me.company_id);
+ MOD.concat(["profiles"]).forEach(n=>chan.on("postgres_changes",{event:"*",schema:"public",table:n},p=>onChange(n==="profiles"?"users":n,p)));
+ chan.on("postgres_changes",{event:"*",schema:"public",table:"companies"},p=>{if(p.new&&p.new.id===me.company_id){co=p.new;locked=isLocked(co);render()}});
+ chan.subscribe(s=>{$("live").textContent=s==="SUBSCRIBED"?"Canlı · bağlı":"Bağlanıyor…"})}
+function onChange(n,p){
+ if(p.eventType==="DELETE"){S[n]=S[n].filter(x=>x.id!==p.old.id)}
+ else{if(p.new.company_id!==me.company_id)return;const d=n==="users"?pdoc(p.new):rowDoc(p.new),a=S[n],i=a.findIndex(x=>x.id===d.id);if(i>-1)a[i]=d;else a.push(d);
+  if(n==="users"&&d.id===me.id)me=d;
+  if(n!=="users"&&d.by&&d.by!==me.name)toast(d.by+" · "+C[n].t+" güncelledi"+(n==="welds"?" ("+(d.line||"")+" / "+(d.joint||"")+")":""),(d.vt==="RET"||d.ndt==="RET")?"bad":"inf")}
+ render()}
+function loginView(){return'<div class="card login"><h2>🔐 Giriş</h2><label>E-posta</label><input id="lu" type="email" autocomplete="username"><label>Şifre</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')login()"><div class="err" id="le"></div><button class="b p" style="width:100%;margin-top:6px" onclick="login()">Giriş yap</button></div>'}
+async function login(){const{error}=await sb.auth.signInWithPassword({email:$("lu").value.trim(),password:$("lp").value});if(error){$("le").textContent="E-posta veya şifre hatalı";return}await loadAll()}
+async function logout(){if(chan){sb.removeChannel(chan);chan=null}await sb.auth.signOut();me=null;co=null;locked=false;got={};err="";Object.keys(S).forEach(k=>S[k]=[]);$("live").textContent="Çıkış yapıldı";render()}
+function render(){
+ const el=$("app"),nv=$("nav"),ub=$("ub"),msg=m=>{nv.innerHTML="";ub.innerHTML="";el.innerHTML='<div class="card empty">'+m+'</div>'};
+ if(!sb)return msg("Supabase ayarı yapılmamış. Dosyanın en üstündeki SUPABASE_URL ve SUPABASE_ANON_KEY değerlerini girin.");
+ if(err)return msg("Hata: "+esc(err)+'<br><br><button class="b" onclick="logout()">Çıkış</button>');
+ if(!me){nv.innerHTML="";ub.innerHTML="";if(!$("lu"))el.innerHTML=loginView();return}
+ if(!T.every(n=>got[n]))return msg("Yükleniyor…");
+ const sup=me.role==="super_admin",adm=me.role==="company_admin";
+ ub.innerHTML='<span class="chip inf">'+esc(me.name||me.email)+" · "+esc(sup?"Sistem sahibi":(co?co.name+" · ":"")+me.role)+'</span><button class="b" onclick="logout()">Çıkış</button>';
+ const tabs=sup?[["sa","Süper Admin Paneli","👑"]]:PM.filter(m=>lv(m[0])>0);if(adm)tabs.push(["users","Admin Paneli","🛡️"]);
+ if(!tabs.some(t=>t[0]===tab))tab=tabs.length?tabs[0][0]:"";
+ nv.innerHTML=tabs.map(t=>'<button class="'+(t[0]===tab?"on":"")+'" onclick="go(\''+t[0]+'\')">'+t[2]+" "+t[1]+"</button>").join("");
+ const soon=!sup&&co&&!locked&&co.expires_at&&(new Date(co.expires_at)-Date.now())<14*864e5;
+ const bn=!sup&&locked?'<div class="card" style="border-left:5px solid var(--bad);margin-bottom:12px">⛔ <b>'+(co&&!co.is_active?"Şirket hesabı pasif.":"Abonelik süresi dolmuş.")+'</b> Veriler yalnızca okunabilir; ekleme ve düzenleme kapalıdır. Lütfen sistem yöneticisiyle iletişime geçin.</div>':soon?'<div class="card" style="border-left:5px solid var(--warn);margin-bottom:12px">⚠️ Abonelik '+String(co.expires_at).slice(0,10)+' tarihinde sona eriyor.</div>':"";
+ const total=T.slice(0,10).reduce((s,n)=>s+S[n].length,0),f=document.activeElement&&document.activeElement.id==="q";
+ FA.length=0;el.innerHTML=bn+(!tab?'<div class="card empty">Henüz yetkiniz yok. Şirket admini ile iletişime geçin.</div>':tab==="sa"?list("co"):tab==="dash"&&!total&&adm&&!locked?'<div class="card empty">Henüz veri yok.<br><br><button class="b p" onclick="seed()">Örnek proje verisi yükle</button></div>':tab==="dash"?dash():tab==="fflow"?fflowView():list(tab));
+ if(f){const i=$("q");i.focus();i.setSelectionRange(q.length,q.length)}
+ const qi=$("q");if(qi)qi.oninput=()=>{q=qi.value;render()};
+}
+function go(t){tab=t;q="";fq=null;render()}
+function goF(t,label,fn){if(!lv(t))return toast("Bu ekran için yetkiniz yok","warn");tab=t;q="";fq={label,fn};render()}
+function openRec(t,id){if(!lv(t))return toast("Bu kayıt için yetkiniz yok","warn");tab=t;q="";fq=null;render();edit(t,id)}
+function edit(n,id){
+ const c=C[n],r=S[n].find(x=>x.id===id)||{},d=$("dlg"),ro=lv(n)<2;
+ let h='<h2>'+c.t+(id?" · düzenle":" · yeni")+'</h2><div class="fg">'+c.f.map(f=>{let t=f[2]||"text",i;if(t==="fl")t="sel:,"+S.fluids.map(x=>x.code).join(",");
+  if(t.startsWith("sel:"))i='<select name="'+f[0]+'"'+(ro?" disabled":"")+'>'+t.slice(4).split(",").map(o=>'<option value="'+o+'"'+(r[f[0]]===o?" selected":"")+'>'+(o||"—")+'</option>').join("")+'</select>';
+  else i='<input name="'+f[0]+'" type="'+t+'" value="'+esc(r[f[0]])+'"'+(ro?" disabled":"")+(n==="welds"&&f[0].startsWith("stok")?' list="hl"':"")+(f[0]==="line"&&n!=="ll"?' list="lnl"':"")+(f[0].startsWith("item")||(n==="welds"&&f[0]==="fluid")?" readonly":"")+(f[0]==="iso"&&n!=="iso"?' list="il"':"")+'>';return"<div><label>"+esc(f[1])+"</label>"+i+"</div>"}).join("")+'</div>';
+ if(n==="welds"&&id)h+='<h2 style="margin-top:14px">İzlenebilirlik kontrolü</h2>'+checks(r).map(k=>'<div class="chk"><span class="chip '+(k[0]?"ok":"bad")+'">'+(k[0]?"✓":"✗")+"</span> "+esc(k[1])+"</div>").join("");
+ if(n!=="ll"&&c.f.some(f=>f[0]==="line"))h+='<datalist id="lnl">'+S.ll.map(m=>'<option value="'+esc(m.line)+'">'+esc(m.fluid)+'</option>').join("")+'</datalist>';
+ if(n==="flg"||n==="ofl")h+='<datalist id="il">'+S.iso.map(m=>'<option value="'+esc(m.iso)+'">'+esc(m.fluid)+'</option>').join("")+'</datalist>';
+ if(n==="welds")h+='<datalist id="hl">'+S.mats.map(m=>'<option value="'+esc(m.stock)+'">'+esc(descMat(m))+'</option>').join("")+'</datalist><datalist id="il">'+S.iso.map(m=>'<option value="'+esc(m.iso)+'">'+esc(m.fluid)+'</option>').join("")+'</datalist>';
+ h+='<div style="display:flex;gap:8px;margin-top:16px;justify-content:space-between"><span>'+(id&&!ro?'<button class="b d" id="del">Sil</button>':"")+'</span><span><button class="b" id="cn">'+(ro?"Kapat":"Vazgeç")+'</button> '+(ro?"":'<button class="b p" id="sv">Kaydet</button>')+'</span></div>';
+ d.innerHTML=h;d.showModal();$("cn").onclick=()=>d.close();
+ if(n==="welds"){const up=e=>["1","2"].forEach(i=>{const sk=d.querySelector("[name=stok"+i+"]"),hh=d.querySelector("[name=heat"+i+"]"),m=sk.value.trim()&&S.mats.find(x=>x.stock===sk.value.trim());d.querySelector("[name=item"+i+"]").value=m?descMat(m):"";if(e&&e.target===sk&&m){if(m.heat)hh.value=m.heat;if(i==="1")["od","sch","thk"].forEach(k=>{const el=d.querySelector("[name="+k+"]");if(el&&m[k])el.value=m[k]})}});["stok1","stok2"].forEach(k=>d.querySelector("[name="+k+"]").oninput=up);up();const io=d.querySelector("[name=iso]"),iu=()=>{const m=S.iso.find(x=>x.iso===io.value.trim()),ln=d.querySelector("[name=line]"),l=S.ll.find(x=>x.line===ln.value.trim());d.querySelector("[name=fluid]").value=m&&m.fluid||l&&l.fluid||"";if(m&&m.line&&!ln.value)ln.value=m.line};io.oninput=iu;d.querySelector("[name=line]").oninput=iu;iu()}
+ if(n==="users"&&!ro){const rs=d.querySelector("[name=role]");rs.onchange=()=>{const p=RD[rs.value];if(p)PM.forEach((m,i)=>d.querySelector("[name=p_"+m[0]+"]").value={W:"Yazma",R:"Okuma",N:"Yok"}[p[i]||"R"])}}
+ const dl2=$("del");if(dl2)dl2.onclick=async()=>{if(id===(me&&me.id))return fail("Kendi hesabınızı silemezsiniz");if(dl2.dataset.s!=="1"){dl2.dataset.s="1";dl2.textContent="Emin misin? Tekrar tıkla";return}
+  try{if(n==="users"){if(!await callFn({action:"delete_user",id}))return;await refreshCo()}else if(n==="co"){if(!await callFn({action:"delete_company",id}))return;await refreshCo()}else await remove(n,id);d.close();render();toast("Kayıt silindi","warn")}catch(e){fail(e)}};
+ if(!ro)$("sv").onclick=async()=>{
+  const o={};d.querySelectorAll("[name]").forEach(e=>o[e.name]=e.value.trim());
+  try{
+   if(n==="co"){
+    if(id){const{error}=await sb.from("companies").update({name:o.name,expires_at:o.expires_at||null,max_users:Number(o.max_users)||1,is_active:o.active==="Aktif"}).eq("id",id);if(error)throw error}
+    else if(!await callFn({action:"create_company",name:o.name,expires_at:o.expires_at||null,max_users:Number(o.max_users)||5,admin_email:o.admin_email,admin_name:o.admin_name,admin_password:o.admin_pw}))return;
+    await refreshCo();d.close();toast("Şirket kaydedildi","ok");return}
+   if(n==="users"){
+    const perms={};PM.forEach(m=>perms[m[0]]=o["p_"+m[0]]);if(id===me.id)o.role="company_admin";
+    if(!await callFn(id?{action:"update_user",id,full_name:o.name,role:o.role,perms,password:o.pw||undefined}:{action:"create_user",email:o.email,password:o.pw,full_name:o.name,role:o.role,perms}))return;
+    await refreshCo();d.close();toast("Kullanıcı kaydedildi","ok");return}
+   await save(n,id,o);d.close();done(n,o)
+  }catch(e){fail(e)}};
+}
+/* Excel */
+function sv(wb,name){XLSX.writeFile(wb,name)}
+const sheet=(n,rows)=>XLSX.utils.aoa_to_sheet([C[n].f.map(f=>f[1])].concat(rows?S[n].map(r=>C[n].f.map(f=>r[f[0]]==null?"":r[f[0]])):[]));
+function xl(n,m){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(n,m==="e"),C[n].t.slice(0,30));sv(wb,"qc-"+n+(m==="e"?"-"+today:"-sablon")+".xlsx")}
+function xlAll(){const wb=XLSX.utils.book_new();T.slice(0,10).forEach(n=>XLSX.utils.book_append_sheet(wb,sheet(n,true),C[n].t.slice(0,30)));sv(wb,"qc-tum-moduller-"+today+".xlsx")}
+function pick(n){imp=n;$("fi").value="";$("fi").click()}
+$("fi").onchange=async e=>{const f=e.target.files[0],n=imp;if(!f||!n)return;if(lv(n)<2)return toast("Bu modülde yazma yetkiniz yok","warn");
+ try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""}),R2=[];
+  rows.forEach(r=>{const o={};C[n].f.forEach(f=>{let v=r[f[1]];if(v instanceof Date)v=new Date(v.getTime()+432e5).toISOString().slice(0,10);o[f[0]]=v==null?"":String(v).trim()});
+   const k=KEY[n](o);if(!k.replace(/\|/g,""))return;const ex=S[n].find(x=>KEY[n](x)===k),row=Object.assign(cast(n,o),meta());if(ex)row.id=ex.id;R2.push(row)});
+  await bulk(n,R2);render();toast(R2.length+" kayıt içe aktarıldı (aynı anahtar olanlar güncellendi)","ok")}catch(x){fail(x)}};
+async function seedFlush(RB){try{for(const n of Object.keys(RB))await bulk(n,RB[n].map(o=>Object.assign(cast(n,o),meta())));render();toast("Örnek veri yüklendi","ok")}catch(e){fail(e)}}
+function seed(){
+ const RB={},add=(n,id,o)=>(RB[n]=RB[n]||[]).push(o),d=x=>new Date(Date.now()+x*864e5).toISOString().slice(0,10);
+ add("wps","w1",{no:"WPS-001",std:"ASME IX",pqr:"PQR-001",proc:"141 / 111",pm:"P1",st:"Onaylı"});
+ add("wps","w2",{no:"WPS-002",std:"EN ISO 15614-1",pqr:"PQR-002",proc:"141",pm:"1.1",st:"Onaylı"});
+ add("welders","k1",{wid:"W-01",name:"Ahmet Yılmaz",cert:"9606-1/0412",proc:"141",exp:d(200)});
+ add("welders","k2",{wid:"W-02",name:"Mehmet Demir",cert:"9606-1/0577",proc:"111",exp:d(18)});
+ add("welders","k3",{wid:"W-03",name:"Can Kaya",cert:"IX-WPQ-88",proc:"141 / 111",exp:d(-10)});
+ ["H1001","H1002","H1003","H1004"].forEach((h,i)=>add("mats","m"+i,{stock:"STK-"+(1001+i),heat:h,item:["BORU","90-DİRSEK","WN FLANGE","TEE"][i],od:"6.625",sch:"40",thk:"7.11",grade:"A106 Gr.B",std:"ASME SA-106",mtc:i===3?"":"MTC-"+h,qty:"12",unit:i?"Adet":"Metre",recv:d(-30)}));
+ add("mats","m4",{stock:"STK-1005",heat:"H1001",item:"TEE",od:"4.5",sch:"80",thk:"8.56",grade:"A234 WPB",std:"ASME SA-234",mtc:"MTC-H1001-B",qty:"6",unit:"Adet",recv:d(-20)});
+ add("fluids","f1",{code:"CW",name:"Soğutma Suyu",phase:"Sıvı",pr:"10",tp:"60",cat:"Normal"});add("fluids","f2",{code:"ST",name:"Buhar",phase:"Buhar",pr:"20",tp:"250",cat:"Normal"});add("fluids","f3",{code:"HC",name:"Hidrokarbon",phase:"İki fazlı",pr:"35",tp:"180",cat:"Cat M"});
+ ["CW","ST","HC"].forEach((f,i)=>add("iso","i"+i,{iso:"ISO-10"+(i+1)+"-01",rev:"A",line:"L-10"+(i+1),fluid:f,cls:"A1A",note:""}));
+ ["Bekliyor","Montaj","Tork tamam","Test OK","Red"].forEach((s2,i)=>add("flg","g"+i,{no:"FL-"+(101+i),iso:"ISO-10"+(i%3+1)+"-01",line:"L-10"+(i%3+1),type:["WN","SO","BLIND","WN","LJ"][i],size:["6","4","6","8","3"][i],rating:"150",face:"RF",grade:"A105",heat:"H100"+(i%4+1),gasket:"Spiral Wound",bolt:"B7/2H M24",torque:"450",st:s2,date:d(-i)}));
+ [["FE-101","Flange tap","Teslim alındı"],["FE-102","Flange tap","Montaj"],["FE-103","Corner tap","Test OK"]].forEach((o,i)=>add("ofl","o"+i,{tag:o[0],line:"L-10"+(i+1),iso:"ISO-10"+(i+1)+"-01",size:"6",rating:"300",face:"RF",tap:o[1],bore:"95",plate:"AISI 316",cert:"OP-"+(i+1),st:o[2],date:d(-i)}));
+ [["L-101","CW","20"],["L-102","ST","10"],["L-103","HC","20"]].forEach((o,i)=>add("ll","l"+i,{line:o[0],fluid:o[1],pid:"PID-0"+(i+1),pt_from:"V-10"+(i+1),pt_to:"P-20"+(i+1),size:"6",cls:"A1A",mat:"A106 Gr.B",ins:"Yok",dp:"10",dt:"60",tp:"15",tm:"Su",pwht:i===2?"Var":"Yok",rt:o[2],ut:"0",pt:"10",mt:"0"}));
+ [["RT-001","L-101","SP-2","J4","RT","Kabul"],["RT-002","L-101","SP-3","J7","RT","Bekliyor"],["PT-001","L-102","SP-2","J5","PT","Red"]].forEach((o,i)=>add("ndt","n"+i,{rep:o[0],line:o[1],spool:o[2],joint:o[3],method:o[4],date:d(-i),res:o[5],op:"Seviye II",note:""}));
+ const L=["L-101","L-102","L-103"];
+ for(let i=0;i<15;i++){const s=i%5,w={line:L[i%3],spool:"SP-"+(Math.floor(i/3)+1),joint:"J"+(i+1),od:"6.625",sch:"40",thk:"7.11",iso:"ISO-10"+(i%3+1)+"-01",fluid:["CW","ST","HC"][i%3],wtype:["BW","BW","SW","THR","BR"][i%5],stok1:"STK-"+(1001+i%4),heat1:"H100"+(i%4+1),stok2:"",heat2:"",wps:i===9?"WPS-009":(i%2?"WPS-002":"WPS-001"),welder:"W-0"+(i%3+1),fit:"",wd:"",vt:"",ndt_req:i%3?"RT":"PT",ndt:""};
+  if(s>=1)w.fit=d(-12+i);if(s>=2)w.wd=d(-Math.min(i,10));if(s>=3)w.vt="OK";if(s>=4)w.ndt="OK";if(i===7){w.vt="OK";w.ndt="RET"}add("welds","d"+i,w)}
+ seedFlush(RB);
+}
+/* ===== 7) BAŞLATMA ===== */
+applyTh();
+if(sb){sb.auth.onAuthStateChange(ev=>{if(ev==="TOKEN_REFRESHED"||ev==="SIGNED_OUT")return});loadAll()}
+else render();
+</script>
+</body>
+</html>
